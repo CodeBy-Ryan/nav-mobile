@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Bottom Nav — Mobile Only (contorno integrado)</title>
+
+    <style>
+      /* ============ Variáveis (fácil customização) ============ */
+      :root {
+        --body-bg: #f2f4ff; /* fundo da página (usado para 'recorte') */
+        --nav-bg: #ffffff; /* cor da barra */
+        --accent: #4751f8; /* cor principal (ícone ativo + botão) */
+        --muted: #9aa0b4; /* ícone inativo */
+        --radius: 18px; /* borda da barra */
+        --nav-height: 64px; /* altura da barra (visível) */
+        --plus-size: 72px; /* diâmetro do botão + */
+        --bottom-gap: 20px; /* espaço entre a barra e a borda inferior da viewport */
+      }
+
+      /* ============ Reset e corpo ============ */
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial;
+        background: var(--body-bg);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        color: #111827;
+        padding-bottom: calc(
+          var(--nav-height) + var(--bottom-gap) + env(safe-area-inset-bottom)
+        ); /* evita que conteúdo fique escondido */
+      }
+
+      /* ============ Conteúdo demo (só para visualização) ============ */
+      main {
+        max-width: 980px;
+        margin: 36px auto;
+        padding: 20px;
+      }
+      h1 {
+        font-size: 18px;
+        margin-bottom: 12px;
+      }
+      p {
+        color: #6b7280;
+        line-height: 1.45;
+      }
+
+      /* ======================================================
+     MOBILE BOTTOM NAV — só aparece em telas pequenas
+     ====================================================== */
+      .mobile-bottom-nav {
+        display: none; /* padrão: escondido em desktop */
+      }
+
+      /* Mostrar a nav para telas até 900px (mobile + tablet) */
+      @media (max-width: 900px) {
+        .mobile-bottom-nav {
+          display: block;
+          position: fixed;
+          left: 50%;
+          transform: translateX(-50%);
+          bottom: calc(
+            var(--bottom-gap) + env(safe-area-inset-bottom)
+          ); /* distância do rodapé (espaçinho) */
+          z-index: 9999;
+          width: min(
+            720px,
+            calc(100% - 32px)
+          ); /* não ocupa 100% para ter margem nas laterais */
+          pointer-events: auto;
+        }
+
+        /* Shell: container principal da barra */
+        .nav-shell {
+          position: relative;
+          background: var(--nav-bg);
+          border-radius: var(--radius);
+          height: var(--nav-height);
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 18px;
+          box-shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+          overflow: visible; /* overflow visível para o recorte/pseudoelementos */
+          transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        /* Pseudoelemento que cria o 'recorte' (cutout) - círculo do mesmo background do body.
+       Ele fica SOBRE a barra, dando a sensação de que a barra foi recortada. */
+        .nav-shell::before {
+          content: "";
+          position: absolute;
+          top: calc(
+            -1 * (var(--plus-size) / 2) + 6px
+          ); /* ajusta vertical para encaixe */
+          left: 50%;
+          transform: translateX(-50%);
+          width: calc(
+            var(--plus-size) + 6px
+          ); /* ligeiramente maior que o botão para um recorte suave */
+          height: calc(var(--plus-size) + 6px);
+          background: var(--body-bg);
+          border-radius: 50%;
+          box-shadow: 0 10px 18px rgba(16, 24, 40, 0.06),
+            /* sombra externa para profundidade */ inset 0 -10px 18px rgba(0, 0, 0, 0.02); /* leve sombreado interno para realçar o contorno */
+          z-index: 2; /* fica acima do fundo da barra, abaixo dos itens interativos */
+          pointer-events: none; /* não atrapalha cliques */
+        }
+
+        /* pequenos detalhes: contorno fino ao redor do recorte (linha sutil) */
+        .nav-shell::after {
+          content: "";
+          position: absolute;
+          top: calc(-1 * (var(--plus-size) / 2) + 4px);
+          left: 50%;
+          transform: translateX(-50%);
+          width: calc(var(--plus-size) + 10px);
+          height: calc(var(--plus-size) + 10px);
+          border-radius: 50%;
+          border: 1px solid rgba(71, 81, 248, 0.08); /* sutil linha que segue o recorte */
+          z-index: 2;
+          pointer-events: none;
+        }
+
+        /* Lista de itens (espaçamento adequado considerando o recorte central) */
+        .nav-list {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 18px;
+          width: 100%;
+          z-index: 3; /* acima do recorte */
+        }
+
+        /* Itens normais (botões) */
+        .nav-item {
+          background: transparent;
+          border: 0;
+          padding: 8px;
+          border-radius: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          color: var(--muted);
+          transition: color 0.18s ease, transform 0.14s ease;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        /* estilo quando ativo (apenas cor muda) */
+        .nav-item.active {
+          color: var(--accent);
+          transform: translateY(-3px);
+        }
+
+        /* foco acessível */
+        .nav-item:focus {
+          outline: 2px solid rgba(71, 81, 248, 0.16);
+          outline-offset: 4px;
+        }
+
+        /* Ícones (SVG) usam stroke/currentColor */
+        .nav-item svg {
+          width: 24px;
+          height: 24px;
+          display: block;
+          stroke: currentColor;
+          fill: none;
+          stroke-width: 1.6;
+          transition: stroke 0.18s ease, transform 0.18s ease;
+        }
+
+        /* + central - link (leva a outra página) */
+        .plus-wrap {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          top: calc(
+            -1 * (var(--plus-size) / 2)
+          ); /* centraliza metade para fora da barra */
+          z-index: 4; /* acima de tudo (conteúdo clicável) */
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: var(--plus-size);
+          height: var(--plus-size);
+          border-radius: 50%;
+          background: linear-gradient(
+            180deg,
+            rgba(71, 81, 248, 1) 0%,
+            rgba(59, 72, 224, 1) 100%
+          );
+          box-shadow: 0 14px 30px rgba(71, 81, 248, 0.24),
+            0 4px 8px rgba(2, 6, 23, 0.12);
+          transform-origin: center;
+          transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+          -webkit-tap-highlight-color: transparent;
+          border: 4px solid rgba(255, 255, 255, 0.9); /* borda branca para separar do recorte */
+          text-decoration: none;
+          display: grid;
+          place-items: center;
+        }
+
+        .plus-wrap:active {
+          transform: translateX(-50%) scale(0.98);
+        } /* feedback ao toque */
+
+        .plus-wrap .plus-icon {
+          color: #fff;
+          font-weight: 700;
+          font-size: 28px;
+          line-height: 1;
+          user-select: none;
+        }
+
+        /* separação visual dos grupos (opcional) */
+        .left-group,
+        .right-group {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        /* adaptativo: reduz ícones em telas muito pequenas */
+        @media (max-width: 360px) {
+          :root {
+            --plus-size: 64px;
+            --nav-height: 60px;
+            --radius: 16px;
+          }
+          .nav-item svg {
+            width: 20px;
+            height: 20px;
+          }
+        }
+      } /* fim media <=900px */
+
+      /* ============ escondemos a nav em telas maiores ============ */
+      @media (min-width: 901px) {
+        .mobile-bottom-nav {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Exemplo: Bottom Nav (mobile only)</h1>
+      <p>
+        Role e redimensione a janela. Em telas móveis/tablet a barra inferior
+        aparece com um espaço do rodapé e com o botão central integrado no
+        contorno — o botão “+” navega para outra página (link).
+      </p>
+
+      <p>O restante do conteúdo é só demo para testar deslocamento.</p>
+      <div
+        style="
+          height: 900px;
+          background: linear-gradient(180deg, #fff, rgba(0, 0, 0, 0.02));
+          border-radius: 8px;
+          margin-top: 12px;
+          padding: 20px;
+        "
+      >
+        <p>
+          Conteúdo da página: role para ver o comportamento. Em mobile a barra
+          fica fixa um pouco acima da borda.
+        </p>
+      </div>
+    </main>
+
+    <!-- =========================
+     NAV (aparece apenas em mobile/tablet)
+     ========================= -->
+    <nav class="mobile-bottom-nav" aria-label="Navegação inferior (mobile)">
+      <div class="nav-shell" role="navigation" aria-hidden="false">
+        <!-- Lista: colocamos os grupos left / right para manter espaço para o + central -->
+        <div class="nav-list" role="tablist" aria-orientation="horizontal">
+          <div
+            class="left-group"
+            style="display: flex; gap: 6px; align-items: center"
+          >
+            <!-- item 1 -->
+            <button
+              class="nav-item"
+              role="tab"
+              aria-selected="false"
+              data-key="studies"
+              title="Estudos"
+              aria-label="Estudos"
+            >
+              <!-- livro (SVG outline) -->
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M4 19.5V6a2 2 0 0 1 2-2h10" />
+                <path d="M20 5v14a1 1 0 0 1-1 1H8" />
+                <path d="M8 3v18" />
+              </svg>
+            </button>
+
+            <!-- item 2 -->
+            <button
+              class="nav-item active"
+              role="tab"
+              aria-selected="true"
+              data-key="exercise"
+              title="Exercícios"
+              aria-label="Exercícios"
+            >
+              <!-- tênis -->
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M3 12c4-2 6-3 9-3s5 2 7 3 3 3 3 3" />
+                <path d="M6 17c2.5-.5 6-1 9-1" />
+                <path d="M18 8l2 2" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- right group -->
+          <div
+            class="right-group"
+            style="display: flex; gap: 6px; align-items: center"
+          >
+            <!-- item 3 -->
+            <button
+              class="nav-item"
+              role="tab"
+              aria-selected="false"
+              data-key="diet"
+              title="Dieta"
+              aria-label="Dieta"
+            >
+              <!-- maçã -->
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M16 9c1.5-2 2-4 1-6-2 0-4 2-4 2s-2-2-4-2c-1 2-0.5 4 1 6 1.5 1.8 4 4 6 4s4.5-2.2 6-4z"
+                />
+              </svg>
+            </button>
+
+            <!-- item 4 -->
+            <button
+              class="nav-item"
+              role="tab"
+              aria-selected="false"
+              data-key="profile"
+              title="Perfil"
+              aria-label="Perfil"
+            >
+              <!-- usuário -->
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />
+                <path d="M4 20c1-4 7-6 8-6s7 2 8 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- + central: link que leva a outra página (sem menu) -->
+        <a
+          class="plus-wrap"
+          href="/criar"
+          aria-label="Criar novo"
+          title="Criar"
+          role="button"
+        >
+          <span class="plus-icon">+</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- ============ JavaScript: comportamento e acessibilidade ============ -->
+    <script>
+      (function () {
+        // Seletores principais (aparecem apenas em telas pequenas)
+        const nav = document.querySelector(".mobile-bottom-nav");
+        if (!nav) return;
+
+        const buttons = Array.from(nav.querySelectorAll(".nav-item"));
+        const PLUS_HREF =
+          document.querySelector(".plus-wrap")?.getAttribute("href") || "#";
+
+        // Restaura última seleção (se salva) — opcional, melhora UX
+        const storageKey = "mobileBottomNavActive";
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const match = buttons.find((b) => b.dataset.key === saved);
+          if (match) setActive(match, false);
+        }
+
+        // Define ativo visualmente e atualiza aria-selected
+        function setActive(btn, persist = true) {
+          buttons.forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          if (persist) localStorage.setItem(storageKey, btn.dataset.key);
+        }
+
+        // Clique nos botões (exceto o + que é link)
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            setActive(btn);
+            // exemplo: você pode navegar programaticamente:
+            // const route = btn.dataset.key; window.location.href = `/app/${route}`;
+          });
+
+          // acessibilidade teclado: Enter/Space
+          btn.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              btn.click();
+            }
+          });
+        });
+
+        // + central: já é um <a href="..."> — comportamento normal: vai para outra página.
+        // Porém podemos oferecer um pequeno feedback (opcional): animação de escala no clique.
+        const plus = document.querySelector(".plus-wrap");
+        if (plus) {
+          // Em dispositivos touch: toque pequeno feedback (não impede navegação)
+          plus.addEventListener(
+            "touchstart",
+            () => (plus.style.transform = "translateX(-50%) scale(.98)")
+          );
+          plus.addEventListener(
+            "touchend",
+            () => (plus.style.transform = "translateX(-50%) scale(1)")
+          );
+          // Para teclado: permitir Enter
+          plus.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              // mantém comportamento nativo do link. Se quiser abrir em SPA, trocar por window.location...
+            }
+          });
+        }
+
+        // Fechamento se o usuário redimensionar para desktop: remove listeners e não exibe a nav.
+        const resizeObserver = () => {
+          if (window.innerWidth > 900) {
+            // opcional: limpamos seleção para quando voltar ao mobile
+            // localStorage.removeItem(storageKey);
+          }
+        };
+        window.addEventListener("resize", resizeObserver);
+
+        // A idéia: não fazer mais nada em JS pesado — simples e funcional.
+        // Se quiser, posso adicionar: analytics de cliques, navegação SPA, ou efeitos visuais extras ao selecionar.
+      })();
+    </script>
+  </body>
+</html>
